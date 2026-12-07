@@ -1,0 +1,42 @@
+
+name: Compilar APK Android
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Extraer proyecto
+        run: |
+          mkdir -p "$RUNNER_TEMP/proyecto"
+          unzip -q Control-Viajes-Extra-proyecto-Android.zip -d "$RUNNER_TEMP/proyecto"
+          PROJECT_DIR=$(find "$RUNNER_TEMP/proyecto" -name settings.gradle.kts -printf '%h\n' | head -1)
+          test -n "$PROJECT_DIR"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
+      - name: Compilar APK
+        run: gradle -p "$PROJECT_DIR" assembleDebug
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Control-Viajes-Extra-APK
+          path: ${{ runner.temp }}/proyecto/**/build/outputs/apk/debug/*.apk
