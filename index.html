@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Control Viajes Extra</title>
+<meta name="claude:search" content="Prototipo móvil de Control Viajes Extra, una app para que un conductor de TRANSVIMA registre viajes extras, controle pagos pendientes, consulte el historial y prepare informes PDF y de WhatsApp. Funciona sin conexión y guarda los datos en el navegador.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#10213f;--ink2:#1d3a6b;--amber:#f2b01e;--bg:#eef1f6;--card:#fff;--tx:#14213a;--mut:#5d6b85;--line:#dde3ee;--ok:#16794f;--okbg:#dff3e9;--bad:#b4381f;--badbg:#fbe4dd;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1424;--card:#15203a;--tx:#e8edf7;--mut:#9aa8c4;--line:#26334f;--ok:#4cc38a;--okbg:#12352a;--bad:#ff8a6b;--badbg:#3a1e18;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c1424;--card:#15203a;--tx:#e8edf7;--mut:#9aa8c4;--line:#26334f;--ok:#4cc38a;--okbg:#12352a;--bad:#ff8a6b;--badbg:#3a1e18;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:500 16px/1.45 'Figtree',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+#app{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:104px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hero{background:var(--ink);color:#fff;padding:20px 20px 64px;border-radius:0 0 28px 28px;position:relative}
+.gear{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center}
+.logo{background:#fff;border-radius:16px;padding:12px 16px;display:inline-flex;align-items:center;justify-content:center;min-height:60px;max-width:70%}
+.logo img{max-height:52px;max-width:100%;object-fit:contain;display:block}
+.wm{font-weight:800;font-size:22px;letter-spacing:.02em;color:var(--ink);display:flex;align-items:center;gap:8px}
+.wm i{width:8px;height:26px;background:var(--amber);border-radius:2px}
+.hero p{margin:18px 0 2px;color:#b9c6e2;font-size:14px}
+.hero h1{margin:0;font-size:28px;line-height:1.15;font-weight:800}
+.ledger{background:var(--card);margin:-44px 16px 0;border-radius:20px;padding:18px;box-shadow:0 8px 24px rgba(16,33,63,.14);position:relative}
+.ledger small{color:var(--mut);font-size:14px}
+.big{font-size:34px;font-weight:800;line-height:1.1;margin:2px 0 12px;color:var(--bad)}
+.bar{height:10px;border-radius:6px;background:var(--badbg);overflow:hidden}
+.bar b{display:block;height:100%;background:var(--ok);border-radius:6px}
+.bl{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin:6px 0 14px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.three div span{display:block;color:var(--mut);font-size:12px}
+.three div b{font-size:15px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px}
+.tile{background:var(--card);border-radius:18px;padding:16px;text-align:left;display:flex;flex-direction:column;gap:12px;min-height:112px;border:1px solid var(--line);position:relative}
+.tile .ic{width:44px;height:44px;border-radius:14px;background:var(--ink);color:#fff;display:grid;place-items:center}
+.tile.main .ic{background:var(--amber);color:var(--ink)}
+.tile b{font-size:16px}
+.tile em{position:absolute;top:12px;right:12px;background:var(--bad);color:#fff;font-style:normal;font-size:12px;font-weight:700;min-width:24px;height:24px;border-radius:12px;display:grid;place-items:center;padding:0 6px}
+.top{display:flex;align-items:center;gap:8px;padding:14px 16px;background:var(--ink);color:#fff;border-radius:0 0 22px 22px}
+.top h2{margin:0;font-size:20px;font-weight:700}
+.top button{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center}
+.pad{padding:16px;display:flex;flex-direction:column;gap:12px}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+input,textarea{width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;min-height:48px}
+input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+textarea{min-height:120px;resize:vertical;font-size:13px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:14px;background:var(--ink2);color:#fff;font-weight:700;padding:0 18px;text-decoration:none;width:100%}
+.btn.amber{background:var(--amber);color:var(--ink)}
+.btn.ghost{background:var(--card);color:var(--tx);border:1.5px solid var(--line)}
+.btn.wa{background:#1f9d55}
+.trip{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.tr1{display:flex;justify-content:space-between;gap:12px}
+.tr1 b{display:block}
+.tr1 span{color:var(--mut);font-size:14px}
+.amt{font-weight:800;white-space:nowrap}
+.tr2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.badge{font-size:13px;font-weight:700;padding:5px 10px;border-radius:20px}
+.badge.ok{background:var(--okbg);color:var(--ok)}
+.badge.bad{background:var(--badbg);color:var(--bad)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts .danger{background:var(--bad);border-color:var(--bad);color:#fff}
+.acts button{min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);font-weight:600;background:var(--card)}
+.acts .pay{background:var(--ok);border-color:var(--ok);color:#fff}
+.empty{text-align:center;color:var(--mut);padding:36px 12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--line);border-radius:14px;padding:4px;gap:4px}
+.seg button{min-height:44px;border-radius:11px;font-weight:700;color:var(--mut)}
+.seg .on{background:var(--card);color:var(--tx)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sheet{background:#fff;color:#14213a;border-radius:8px;padding:16px;box-shadow:0 4px 18px rgba(0,0,0,.15);font-size:14px}
+.sheet .wm{font-size:18px}
+.sheet h3{margin:12px 0 2px;font-size:20px}
+.sheet .gen{color:#5d6b85;font-size:12px;margin-bottom:10px}
+.sheet table{width:100%;border-collapse:collapse}
+.sheet th{text-align:left;font-size:12px;color:#5d6b85;border-bottom:2px solid #14213a;padding:4px 2px}
+.sheet td{padding:7px 2px;border-bottom:1px solid #e6eaf2;vertical-align:top;font-size:13px}
+.sheet td small{display:block;color:#5d6b85}
+.sheet .r{text-align:right;white-space:nowrap}
+.sheet .tot{display:flex;justify-content:space-between;padding:4px 0}
+.sheet h4{margin:14px 0 4px;font-size:14px;color:#b4381f}
+.wa{background:#dcf8c6;color:#14213a;border-radius:14px 14px 14px 4px;padding:14px;white-space:pre-wrap;font:500 14px/1.5 'Figtree',system-ui,sans-serif;margin:0}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+.nav div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:end}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:600;color:var(--mut);min-height:52px;position:relative}
+.nav .on{color:var(--ink2)}
+:root[data-theme="dark"] .nav .on{color:var(--amber)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .nav .on{color:var(--amber)}}
+.nav .fab{color:var(--ink)}
+.nav .fab span{width:56px;height:56px;border-radius:18px;background:var(--amber);display:grid;place-items:center;margin-top:-24px;box-shadow:0 6px 16px rgba(242,176,30,.45)}
+.nav em{position:absolute;top:0;right:18%;background:var(--bad);color:#fff;font-style:normal;font-size:11px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;max-width:90%;text-align:center;z-index:5}
+.note{color:var(--mut);font-size:13px;margin:0}
+@media (prefers-reduced-motion:no-preference){.toast{animation:up .25s ease-out}@keyframes up{from{opacity:0;transform:translate(-50%,10px)}}}
+/* estilo verde, dorado y marfil */
+:root{--ink:#10241f;--ink2:#10241f;--amber:#c9a45c;--bg:#f4f1ea;--card:#fff;--tx:#17201d;--mut:#66706b;--line:#e4ded0;--ok:#1f6e50;--okbg:#e2efe8;--bad:#9b3b2b;--badbg:#f6e4df;color-scheme:light}
+.hero,.top{background:var(--ink);border-bottom:3px solid var(--amber)}
+.ledger{background:var(--ink);color:#fff;box-shadow:0 10px 24px rgba(16,36,31,.25);border:1px solid #2c433d}
+.ledger small,.bl,.three div span{color:#b9c6c0}.three{border-color:#2c433d}.bar{background:#2c433d}.bar b{background:var(--amber)}
+.big,.amt{font-family:Georgia,serif;font-weight:400}.ledger .big{color:#e8ce93;font-size:42px}
+.trip .big{color:var(--bad)}.hero h1,.top h2,.amt{font-family:Georgia,serif;font-weight:400}.amt{font-size:19px}
+.tile,.trip{border:0;box-shadow:0 6px 18px rgba(16,36,31,.08)}.tile .ic,.tile.main .ic{background:var(--ink);color:var(--amber)}
+.btn.amber{background:var(--ink);color:#e8ce93}
+.trip{border-left:4px solid var(--line)}.trip.sp{border-left-color:var(--amber)}.trip.sok{border-left-color:var(--ok)}.trip.sr{border-left-color:var(--bad)}
+.acts{width:100%;gap:6px}.acts button{flex:1;padding:0 6px;border:0;background:var(--bg);font-size:13px;font-weight:700}
+.acts .pay{background:var(--bg);color:var(--ok)}.acts .pay.on{background:var(--ok);color:#fff}
+.acts .no{color:var(--bad)}.acts .no.on{background:var(--bad);color:#fff}.acts .danger{color:#fff}
+.nav{background:var(--ink);border:0}.nav button,.nav .on{color:#8fa39c}.nav .on{color:#e8ce93!important}
+.nav .fab span{background:var(--amber);color:var(--ink);border-radius:50%;border:4px solid var(--bg);width:60px;height:60px;box-shadow:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+if(document.documentElement)document.documentElement.dataset.theme='light';
+const KEY='cve-proto-v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const iso=d=>d.toISOString().slice(0,10);
+const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return iso(d)};
+const addDays=(s,n)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return iso(d)};
+const nf=new Intl.NumberFormat('es-CR',{style:'currency',currency:'CRC',maximumFractionDigits:0});
+const M=n=>nf.format(n),D=s=>s?s.split('-').reverse().join('/'):'';
+const P={home:'M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z',list:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',plus:'M12 5v14M5 12h14',clock:'M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z',doc:'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6',set:'M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6',back:'M15 5l-7 7 7 7'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+
+function seed(){const t=today();return{driver:'Edilberto Bolaños Masis',logo:null,trips:[
+{id:1,fecha:addDays(t,-2),ruta:'San José – Liberia',placa:'SJB 4521',monto:62000,pagado:false,fechaPago:null},
+{id:2,fecha:addDays(t,-5),ruta:'Alajuela – Aeropuerto',placa:'SJB 4521',monto:28000,pagado:true,fechaPago:addDays(t,-3)},
+{id:3,fecha:addDays(t,-9),ruta:'Heredia – Jacó',placa:'SJB 3310',monto:55000,pagado:false,fechaPago:null},
+{id:4,fecha:addDays(t,-15),ruta:'Cartago – Limón',placa:'SJB 3310',monto:70000,pagado:true,fechaPago:addDays(t,-10)},
+{id:5,fecha:addDays(t,-45),ruta:'San José – Quepos',placa:'SJB 4521',monto:48000,pagado:false,fechaPago:null}]}}
+const AND=window.Android||null;
+let S=null;
+try{S=JSON.parse(AND?AND.load():localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.trips))S=AND?{driver:'Edilberto Bolaños Masis',logo:null,trips:[]}:seed();
+S.reg=S.reg||[];
+const save=()=>{S.reg=S.reg||[];try{AND?AND.save(JSON.stringify(S)):localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('No se pudo guardar la información')}};
+const U={v:'home',edit:null,q:'',rep:'pdf',d1:addDays(today(),-30),d2:today(),del:null};
+const leerHora=(v,ap)=>{v=v.trim();if(!v)return '';const m=v.match(/^(\d{1,2}?)(?::?(\d{2}))?$/);if(!m||+m[1]<1||+m[1]>12||+(m[2]||0)>59)return null;return String(+m[1]%12+(ap==='PM'?12:0)).padStart(2,'0')+':'+(m[2]||'00')};
+const h12=h=>h?`${+h.slice(0,2)%12||12}:${h.slice(3)} ${+h.slice(0,2)<12?'AM':'PM'}`:'';
+const campoHora=(id,h)=>`<div style="display:flex;gap:6px"><input id="${id}" inputmode="numeric" maxlength="5" placeholder="Ej: 530" value="${h12(h).split(' ')[0]}" style="flex:1;min-width:0"><select id="${id}ap" aria-label="AM o PM" style="width:auto;font:inherit;border-radius:12px"><option>AM</option><option${h&&+h.slice(0,2)>11?' selected':''}>PM</option></select></div>`;
+const avisoCopia=()=>{let u=0;try{u=+localStorage.getItem('cve_copia')||0}catch(e){}if(!(S.trips.length+S.reg.length))return '';const d=Math.floor((Date.now()-u)/864e5);if(u&&d<7)return '';return `<div style="margin:0 16px 12px;padding:12px;border-radius:14px;border:1px solid #f2b01e;background:#fff6dd;color:#14213d"><b>${u?'Hace '+d+' días que no haces copia':'Aún no has hecho una copia de seguridad'}</b><br><button class="btn amber" data-go="set" style="margin-top:8px">Hacer copia</button></div>`};
+const rutas=()=>[...new Set([...S.reg].reverse().map(x=>x.ruta))].slice(0,6);
+const pendiente=t=>!t.pagado&&!t.rech;
+const delBtns=(k,id)=>U.del===k+id?`<button class="danger" data-act="${k}ok" data-id="${id}">Sí, borrar</button><button data-act="no">Cancelar</button>`:`<button data-act="del" data-val="${k}" data-id="${id}">Borrar</button>`;
+
+const sums=l=>(l=l.filter(t=>!t.rech),{n:l.length,tot:l.reduce((a,t)=>a+t.monto,0),paid:l.filter(t=>t.pagado).reduce((a,t)=>a+t.monto,0),pend:l.filter(t=>!t.pagado).reduce((a,t)=>a+t.monto,0)});
+const byDate=l=>[...l].sort((a,b)=>b.fecha.localeCompare(a.fecha)||b.id-a.id);
+const logo=()=>S.logo?`<img src="${S.logo}" alt="Logotipo de la empresa">`:`<div class="wm"><i></i>TRANSVIMA</div>`;
+
+const ex=t=>(t.otorgado?`<span style="display:block">Otorgado por: ${esc(t.otorgado)}</span>`:'')+(t.obs?`<span style="display:block">Observaciones: ${esc(t.obs)}</span>`:'');
+function trip(t){return `<article class="trip ${t.rech?'sr':t.pagado?'sok':'sp'}"><div class="tr1"><div><b>${esc(t.ruta)}</b><span>${D(t.fecha)}${t.hora?' · '+h12(t.hora):''} · ${esc(t.placa)}</span>${ex(t)}</div><div class="amt">${M(t.monto)}</div></div>
+<div class="tr2"><span class="badge ${t.pagado&&!t.rech?'ok':'bad'}">${t.rech?'Rechazado':t.pagado?'Pagado el '+D(t.fechaPago):'Pendiente de pago'}</span>
+<div class="acts"><button data-act="edit" data-id="${t.id}">Editar</button><button class="pay${t.pagado?' on':''}" aria-pressed="${!!t.pagado}" data-act="pay" data-id="${t.id}">Pagado</button><button class="no${t.rech?' on':''}" aria-pressed="${!!t.rech}" data-act="rech" data-id="${t.id}">Rechazado</button>${U.v==='hist'?delBtns('t',t.id):''}</div></div></article>`}
+function list(l,msg){return l.length?byDate(l).map(trip).join(''):`<div class="empty">${msg}</div>`}
+function histList(){const q=U.q.trim().toLowerCase();return list(S.trips.filter(t=>!q||[t.ruta,t.placa,t.fecha,D(t.fecha)].some(x=>x.toLowerCase().includes(q))),'No hay viajes que coincidan con la búsqueda.')}
+
+function head(title){return `<header class="top"><button data-go="home" aria-label="Volver al inicio">${ic('back')}</button><h2>${title}</h2></header>`}
+function home(){const a=sums(S.trips),pct=a.tot?Math.round(a.paid/a.tot*100):0,np=S.trips.filter(pendiente).length;
+return `<section class="hero"><button class="gear" data-go="set" aria-label="Configuración">${ic('set')}</button><div class="logo">${logo()}</div><p>Conductor</p><h1>${esc(S.driver)}</h1></section>
+<section class="ledger"><small>Pendiente de pago</small><div class="big">${M(a.pend)}</div><div class="bar"><b style="width:${pct}%"></b></div><div class="bl"><span>Cobrado ${pct}%</span><span>${np} viaje${np==1?'':'s'} sin pagar</span></div>
+<div class="three"><div><span>Viajes</span><b>${a.n}</b></div><div><span>Generado</span><b>${M(a.tot)}</b></div><div><span>Pagado</span><b>${M(a.paid)}</b></div></div></section>
+${avisoCopia()}<nav class="tiles" aria-label="Accesos principales"><button class="tile" data-go="hist"><span class="ic">${ic('list')}</span><b>Historial</b></button>
+<button class="tile" data-go="pend"><span class="ic">${ic('list')}</span><b>Viajes no pagados</b>${np?`<em>${np}</em>`:''}</button>
+<button class="tile" data-go="reg"><span class="ic">${ic('clock')}</span><b>Jornada regular</b></button>
+<button class="tile" data-go="rep"><span class="ic">${ic('doc')}</span><b>Informes</b></button></nav>${ultimo()}`}
+function ultimo(){const t=byDate([...S.trips])[0];return t?`<div style="padding:0 16px 16px"><p class="note" style="margin-bottom:8px">ÚLTIMO VIAJE</p><article class="trip ${t.rech?'sr':t.pagado?'sok':'sp'}"><div class="tr1"><div><b>${esc(t.ruta)}</b><span>${D(t.fecha)}${t.hora?' · '+h12(t.hora):''} · ${t.rech?'Rechazado':t.pagado?'Pagado':'Pendiente'}</span></div><div class="amt">${M(t.monto)}</div></div></article></div>`:''}
+function hist(){return head('Historial')+`<div class="pad"><input id="q" type="search" placeholder="Buscar por fecha, ruta o placa" value="${esc(U.q)}" aria-label="Buscar viajes"><div id="list" class="pad" style="padding:0">${histList()}</div></div>`}
+function pend(){const p=S.trips.filter(pendiente),s=sums(p);return head('Viajes no pagados')+`<div class="pad"><div class="trip"><span class="note">Total pendiente</span><div class="big" style="margin:2px 0 0">${M(s.pend)}</div></div>${list(p,'No tienes viajes pendientes de pago.')}</div>`}
+function form(){const t=S.trips.find(x=>x.id===U.edit)||{fecha:today(),ruta:'',placa:'',monto:'',hora:'',otorgado:'',obs:''};
+return head(U.edit?'Editar viaje':'Registrar viaje')+`<div class="pad"><div><label for="f">Fecha del viaje</label><input id="f" type="date" value="${t.fecha}"></div>
+<div><label for="h">Hora del viaje</label>${campoHora('h',t.hora)}</div>
+<div><label for="r">Ruta</label><input id="r" placeholder="Ejemplo: San José – Liberia" value="${esc(t.ruta)}"></div>
+<div><label for="p">Placa del vehículo</label><input id="p" placeholder="Ejemplo: SJB 4521" value="${esc(t.placa)}"></div>
+<div><label for="m">Monto (₡)</label><input id="m" type="number" inputmode="numeric" min="0" placeholder="0" value="${t.monto}"></div>
+<div><label for="o">Otorgado por</label><input id="o" placeholder="Nombre de quien otorgó el viaje" value="${esc(t.otorgado||'')}"></div>
+<div><label for="ob">Observaciones</label><textarea id="ob" style="min-height:84px" placeholder="Notas del viaje">${esc(t.obs||'')}</textarea></div>
+<button class="btn amber" data-act="save">Guardar viaje</button>${U.edit?'<button class="btn ghost" data-go="hist">Cancelar</button>':''}</div>`}
+
+const inR=()=>S.trips.filter(t=>t.fecha>=U.d1&&t.fecha<=U.d2);
+function waText(){const r=byDate(inR()).reverse();return `*TRANSVIMA*\nConductor: ${S.driver}\nViajes del ${D(U.d1)} al ${D(U.d2)}\n\n`+(r.length?r.map((t,i)=>`${i+1}. ${D(t.fecha)}${t.hora?' '+h12(t.hora):''} – ${t.ruta} – Placa ${t.placa}${t.otorgado?' – Otorgado por: '+t.otorgado:''}${t.obs?'\n    Observaciones: '+t.obs:''}${t.rech?'\n    RECHAZADO':''}`).join('\n\n'):'Sin viajes en este período.')+`\n\nTotal de viajes: ${r.length}`}
+function pdfSheet(){const r=byDate(inR()).reverse(),out=S.trips.filter(t=>pendiente(t)&&!(t.fecha>=U.d1&&t.fecha<=U.d2));
+const row=t=>`<tr><td>${D(t.fecha)}<small>${h12(t.hora)}</small></td><td>${esc(t.ruta)}<small>${esc(t.placa)}</small>${t.otorgado?'<small>Otorgado por: '+esc(t.otorgado)+'</small>':''}${t.obs?'<small>Observaciones: '+esc(t.obs)+'</small>':''}</td><td>${t.rech?'Rechazado':t.pagado?'Pagado<small>'+D(t.fechaPago)+'</small>':'Pendiente'}</td></tr>`;
+const tb=l=>`<table><tr><th>Fecha</th><th>Ruta y detalles</th><th>Estado</th></tr>${l.map(row).join('')}</table>`;
+return `<div class="sheet"><div class="wm"><i></i>TRANSVIMA</div><h3>${esc(S.driver)}</h3><div class="gen">Informe del ${D(U.d1)} al ${D(U.d2)} · Generado el ${D(today())}</div>
+${r.length?tb(r):'<p>Sin viajes en este período.</p>'}
+<div class="tot" style="margin-top:8px"><span>Total de viajes del período</span><b>${r.length}</b></div>
+${out.length?`<h4>Pendientes de pago fuera del período</h4>${tb(byDate(out).reverse())}`:''}</div>`}
+function rep(){const w=U.rep==='wa';return head('Informes')+`<div class="pad"><div class="seg"><button class="${w?'':'on'}" data-act="tab" data-val="pdf">Informe PDF</button><button class="${w?'on':''}" data-act="tab" data-val="wa">WhatsApp</button></div>
+<div class="two"><div><label for="d1">Desde</label><input id="d1" type="date" value="${U.d1}"></div><div><label for="d2">Hasta</label><input id="d2" type="date" value="${U.d2}"></div></div>
+${w?`<p class="note">Este informe no incluye montos ni totales de dinero.</p><pre class="wa">${esc(waText())}</pre><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(waText())}">Compartir por WhatsApp</a><button class="btn ghost" data-act="copy">Copiar texto</button>`
+:`<p class="note">Vista previa. Sin montos. Incluye todos los viajes pendientes de pago.</p>${pdfSheet()}<button class="btn amber" data-act="pdf">Guardar y compartir PDF</button>`}</div>`}
+function sett(){return head('Configuración')+`<div class="pad"><div><label for="dn">Nombre del conductor</label><input id="dn" value="${esc(S.driver)}"></div>
+<div class="trip"><b>Logotipo de la empresa</b><div class="logo" style="margin:10px 0">${logo()}</div><label class="btn ghost" for="lg" style="margin:0">Cambiar logotipo</label><input id="lg" type="file" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px"><p class="note" style="margin-top:8px">Se muestra sin deformarse en la pantalla principal y en los informes.</p></div>
+<div class="trip"><b>Copia de seguridad</b><textarea id="bk" aria-label="Datos de la copia de seguridad" placeholder="Aquí aparece la copia. Para recuperar, pega una copia y toca Recuperar."></textarea><div class="two" style="margin-top:8px"><button class="btn ghost" data-act="mk">Crear copia</button><button class="btn ghost" data-act="rs">Recuperar</button></div></div></div>`}
+
+const regR=()=>byDate(S.reg.filter(t=>t.fecha>=U.d1&&t.fecha<=U.d2)).reverse();
+const regText=()=>`*TRANSVIMA*\nConductor: ${S.driver}\nJornada regular del ${D(U.d1)} al ${D(U.d2)}\n\n`+(regR().map((t,i)=>`${i+1}. ${D(t.fecha)} ${h12(t.hora)} – ${t.ruta}`).join('\n\n')||'Sin registros en este período.');
+function reg(){return head('Jornada regular')+`<div class="pad"><div class="two"><div><label for="jf">Fecha</label><input id="jf" type="date" value="${today()}"></div><div><label for="jh">Hora</label>${campoHora('jh','')}</div></div>
+<div><label for="jr">Ruta</label><input id="jr" placeholder="Ruta de la jornada"><div class="acts" style="margin-top:8px">${rutas().map(x=>`<button data-act="ruta" data-val="${esc(x)}">${esc(x)}</button>`).join('')}</div></div><button class="btn amber" data-act="jsave">Guardar jornada</button>
+<div class="two"><div><label for="d1">Desde</label><input id="d1" type="date" value="${U.d1}"></div><div><label for="d2">Hasta</label><input id="d2" type="date" value="${U.d2}"></div></div>
+${regR().map(t=>`<article class="trip"><b>${esc(t.ruta)}</b><div class="tr2"><span class="note">${D(t.fecha)} · ${h12(t.hora)}</span><div class="acts">${delBtns('j',t.id)}</div></div></article>`).join('')||'<div class="empty">No hay registros en estas fechas.</div>'}
+<button class="btn amber" data-act="jpdf">Guardar y compartir PDF</button><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(regText())}">Compartir por WhatsApp</a></div>`}
+const V={reg,home,hist,pend,new:form,rep,set:sett};
+function render(){const np=S.trips.filter(pendiente).length,n=(v,l,i)=>`<button class="${U.v===v?'on':''}" data-go="${v}">${ic(i)}${l}${v==='pend'&&np?`<em>${np}</em>`:''}</button>`;
+$('#app').innerHTML=V[U.v]()+`<nav class="nav" aria-label="Navegación"><div>${n('home','Inicio','home')}${n('hist','Historial','list')}<button class="fab" data-go="new" aria-label="Registrar viaje"><span>${ic('plus')}</span></button>${n('reg','Jornada','clock')}${n('rep','Informes','doc')}</div></nav>`}
+function go(v){U.v=v;render();window.scrollTo(0,0)}
+let tt;function toast(m){document.querySelectorAll('.toast').forEach(e=>e.remove());const e=document.createElement('div');e.className='toast';e.setAttribute('role','status');e.textContent=m;document.body.appendChild(e);clearTimeout(tt);tt=setTimeout(()=>e.remove(),2600)}
+
+document.addEventListener('click',e=>{const el=e.target.closest('[data-go],[data-act]');if(!el)return;const d=el.dataset,id=+d.id;
+if(d.go){if(d.go==='new')U.edit=null;return go(d.go)}
+const t=S.trips.find(x=>x.id===id);
+if(d.act==='ruta'){$('#jr').value=d.val}
+else if(d.act==='del'){U.del=d.val+id;render()}
+else if(d.act==='no'){U.del=null;render()}
+else if(d.act==='tok'){S.trips=S.trips.filter(x=>x.id!==id);U.del=null;save();render();toast('Viaje borrado')}
+else if(d.act==='jok'){S.reg=S.reg.filter(x=>x.id!==id);U.del=null;save();render();toast('Registro borrado')}
+else if(d.act==='rech'&&t){t.rech=!t.rech;if(t.rech){t.pagado=false;t.fechaPago=null}save();render()}
+else if(d.act==='jsave'){const f=$('#jf').value,h=leerHora($('#jh').value,$('#jhap').value),r=$('#jr').value.trim();if(h===null)return toast('Hora no válida. Ejemplo: 530');if(!f||!h||!r)return toast('Completa fecha, hora y ruta');S.reg.push({id:Math.max(0,...S.reg.map(x=>x.id))+1,fecha:f,hora:h,ruta:r});if(f<U.d1)U.d1=f;if(f>U.d2)U.d2=f;save();render();toast('Jornada guardada')}
+else if(d.act==='jpdf'){if(AND)AND.sharePdfReg(U.d1,U.d2);else toast('Disponible en la app Android')}
+else if(d.act==='edit'){U.edit=id;go('new')}
+else if(d.act==='pay'&&t){t.pagado=!t.pagado;t.fechaPago=t.pagado?today():null;if(t.pagado)t.rech=false;save();render();toast(t.pagado?'Viaje marcado como pagado':'Pago quitado')}
+else if(d.act==='tab'){U.rep=d.val;render()}
+else if(d.act==='pdf'){if(AND)AND.sharePdf(U.d1,U.d2);else toast('En la app Android este botón guarda y comparte el PDF')}
+else if(d.act==='copy'){if(AND){AND.copy(waText());return toast('Texto copiado')}try{navigator.clipboard.writeText(waText()).then(()=>toast('Texto copiado'),()=>toast('Selecciona el texto y cópialo'))}catch(x){toast('Selecciona el texto y cópialo')}}
+else if(d.act==='save'){const f=$('#f').value,r=$('#r').value.trim(),p=$('#p').value.trim().toUpperCase(),m=parseFloat($('#m').value),o=$('#o').value.trim(),ob=$('#ob').value.trim(),h=leerHora($('#h').value,$('#hap').value);if(h===null)return toast('Hora no válida. Ejemplo: 530');
+if(!f||!r||!p||!(m>=0)||$('#m').value===''){return toast('Completa fecha, ruta, placa y monto')}
+if(U.edit){Object.assign(S.trips.find(x=>x.id===U.edit),{fecha:f,hora:h,ruta:r,placa:p,monto:m,otorgado:o,obs:ob});toast('Viaje actualizado')}
+else{S.trips.push({id:Math.max(0,...S.trips.map(x=>x.id))+1,fecha:f,hora:h,ruta:r,placa:p,monto:m,otorgado:o,obs:ob,pagado:false,fechaPago:null});toast('Viaje guardado')}
+save();U.edit=null;go('home')}
+else if(d.act==='mk'){$('#bk').value=JSON.stringify(S);if(AND)AND.shareBackup(JSON.stringify(S));try{localStorage.setItem('cve_copia',Date.now())}catch(e){}toast('Copia creada')}
+else if(d.act==='rs'){if(AND&&!$('#bk').value.trim())return AND.pickBackup();try{const x=JSON.parse($('#bk').value);if(!Array.isArray(x.trips))throw 0;S=x;save();render();toast('Copia recuperada')}catch(err){toast('La copia no es válida')}}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){U.q=e.target.value;$('#list').innerHTML=histList()}
+if(e.target.id==='dn'){S.driver=e.target.value;save()}});
+document.addEventListener('change',e=>{const i=e.target.id;
+if(i==='d1'||i==='d2'){if(e.target.value){U[i]=e.target.value;render()}}
+if(i==='lg'&&e.target.files[0]){const f=e.target.files[0];if(f.size>1500000)return toast('La imagen pesa demasiado (máximo 1,5 MB)');const rd=new FileReader();rd.onload=()=>{S.logo=rd.result;save();render();toast('Logotipo actualizado')};rd.readAsDataURL(f)}});
+window.onBackupText=t=>{try{const x=JSON.parse(t);if(!Array.isArray(x.trips))throw 0;S=x;save();render();toast('Copia recuperada')}catch(err){toast('La copia no es válida')}};
+render();
+</script>
+</body>
+</html>
